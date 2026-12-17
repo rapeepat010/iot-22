@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เข้าสู่ระบบ - Smart Farm Control System</title>
+    <!-- นำเข้าฟอนต์ Sarabun (TH Sarabun) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- ไอคอนจาก FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-blue: #0052cc;
+            --secondary-blue: #0073e6;
+            --light-blue: #e6f2ff;
+            --accent-cyan: #00b8d9;
+            --text-dark: #172b4d;
+            --text-muted: #5e6c84;
+            --error-red: #de350b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Sarabun', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #003380 0%, #0066cc 50%, #00a3e0 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* อนิเมชันวงกลมพื้นหลัง */
+        .bg-shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            animation: float 10s infinite ease-in-out alternate;
+            z-index: 0;
+        }
+        .shape-1 { width: 400px; height: 400px; top: -100px; left: -100px; }
+        .shape-2 { width: 300px; height: 300px; bottom: -80px; right: -50px; animation-delay: -5s; }
+
+        @keyframes float {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(30px) scale(1.05); }
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            width: 100%;
+            max-width: 420px;
+            padding: 40px 35px;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0, 30, 80, 0.3);
+            z-index: 1;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .brand-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .brand-icon {
+            width: 68px;
+            height: 68px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-cyan));
+            color: white;
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-bottom: 14px;
+            box-shadow: 0 8px 20px rgba(0, 82, 204, 0.3);
+        }
+
+        .brand-header h1 {
+            color: var(--text-dark);
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .brand-header p {
+            color: var(--text-muted);
+            font-size: 15px;
+            margin-top: 4px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--text-dark);
+            font-weight: 600;
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7a869a;
+            font-size: 16px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 14px 12px 42px;
+            border: 1.5px solid #dfe1e6;
+            border-radius: 8px;
+            font-size: 16px;
+            color: var(--text-dark);
+            background-color: #fafbfc;
+            transition: all 0.25s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.15);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(90deg, var(--primary-blue), var(--secondary-blue));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 82, 204, 0.35);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        .btn-login:disabled {
+            background: #97a0af;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .alert-box {
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 15px;
+            margin-bottom: 18px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            animation: shake 0.4s ease;
+        }
+
+        .alert-error {
+            background-color: #ffebe6;
+            color: var(--error-red);
+            border: 1px solid #ffbdad;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .spinner {
+            display: none;
+            width: 18px;
+            height: 18px;
+            border: 2.5px solid rgba(255,255,255,0.4);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+
+    <div class="login-container">
+        <div class="brand-header">
+            <div class="brand-icon">
+                <i class="fa-solid fa-droplet"></i>
+            </div>
+            <h1>Smart Farm System</h1>
+            <p>ระบบควบคุมและติดตามสภาพแวดล้อมอัจฉริยะ</p>
+        </div>
+
+        <div id="alertBox" class="alert-box alert-error">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span id="alertText">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</span>
+        </div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">ชื่อผู้ใช้งาน (Username)</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" id="username" class="form-control" placeholder="กรอกชื่อผู้ใช้งาน" required autocomplete="off">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">รหัสผ่าน (Password)</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="password" class="form-control" placeholder="กรอกรหัสผ่าน" required>
+                </div>
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn-login">
+                <div class="spinner" id="btnSpinner"></div>
+                <span id="btnText">เข้าสู่ระบบ</span>
+            </button>
+        </form>
+
+        <div class="footer-note">
+            &copy; 2026 Smart Farm IoT Platform
+        </div>
+    </div>
+
+    <!-- นำเข้าไฟล์แยก API Key -->
+    <script src="config.js"></script>
+    <script>
+        // ตรวจสอบว่าเคยล็อกอินค้างไว้และยังไม่หมดอายุหรือไม่
+        function checkExistingSession() {
+            const expiry = localStorage.getItem('sf_session_expiry');
+            const isAuth = document.cookie.includes('sf_auth=true');
+            if (isAuth && expiry && Date.now() < parseInt(expiry)) {
+                window.location.href = 'dashboard.html';
+            }
+        }
+        checkExistingSession();
+
+        // ตรวจสอบ query parameter กรณีถูกดีดกลับมาจากหน้า dashboard
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('reason') === 'expired') {
+            showAlert('เซสชันหมดอายุแล้ว กรุณาเข้าสู่ระบบใหม่อีกครั้ง');
+        }
+
+        function showAlert(msg) {
+            const alertBox = document.getElementById('alertBox');
+            document.getElementById('alertText').textContent = msg;
+            alertBox.style.display = 'flex';
+        }
+
+        function hideAlert() {
+            document.getElementById('alertBox').style.display = 'none';
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            hideAlert();
+
+            const inputUser = document.getElementById('username').value.trim();
+            const inputPass = document.getElementById('password').value.trim();
+            const submitBtn = document.getElementById('submitBtn');
+            const btnSpinner = document.getElementById('btnSpinner');
+            const btnText = document.getElementById('btnText');
+
+            // แสดงสถานะกำลังโหลด
+            submitBtn.disabled = true;
+            btnSpinner.style.display = 'block';
+            btnText.textContent = 'กำลังตรวจสอบข้อมูล...';
+
+            try {
+                // ดึงค่า User (V7) และ Password (V9) จาก Blynk พร้อมกัน
+                const [userRes, passRes] = await Promise.all([
+                    fetch(getApiUrl(BLYNK_CONFIG.PINS.USER)),
+                    fetch(getApiUrl(BLYNK_CONFIG.PINS.PASS))
+                ]);
+
+                if (!userRes.ok || !passRes.ok) {
+                    throw new Error('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ Blynk ได้');
+                }
+
+                const validUser = (await userRes.text()).trim();
+                const validPass = (await passRes.text()).trim();
+
+                if (inputUser === validUser && inputPass === validPass && validUser !== "") {
+                    // สร้าง Session และ Cookie พร้อมกำหนดเวลาหมดอายุ
+                    const expiryTime = Date.now() + BLYNK_CONFIG.SESSION_TIMEOUT_MS;
+                    const expiryDate = new Date(expiryTime).toUTCString();
+                    
+                    document.cookie = `sf_auth=true; expires=${expiryDate}; path=/; SameSite=Lax`;
+                    localStorage.setItem('sf_session_expiry', expiryTime.toString());
+                    localStorage.setItem('sf_user', validUser);
+
+                    window.location.href = 'dashboard.html';
+                } else {
+                    showAlert('ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง');
+                    document.getElementById('password').value = '';
+                }
+            } catch (error) {
+                console.error(error);
+                showAlert('เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง');
+            } finally {
+                submitBtn.disabled = false;
+                btnSpinner.style.display = 'none';
+                btnText.textContent = 'เข้าสู่ระบบ';
+            }
+        });
+    </script>
+</body>
+</html>

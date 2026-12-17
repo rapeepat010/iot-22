@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แดชบอร์ด - Smart Farm Control System</title>
+    <!-- ฟอนต์ Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- ไอคอน FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-main: #f0f5fa;
+            --primary-blue: #0052cc;
+            --secondary-blue: #0073e6;
+            --accent-cyan: #00b8d9;
+            --card-bg: #ffffff;
+            --text-dark: #172b4d;
+            --text-muted: #5e6c84;
+            --status-on: #00875a;
+            --status-on-bg: #e3fcef;
+            --status-off: #5e6c84;
+            --status-off-bg: #ebecf0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Sarabun', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: linear-gradient(90deg, #003380 0%, #0052cc 100%);
+            color: white;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 51, 128, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-brand i {
+            font-size: 24px;
+            color: #4dc3ff;
+        }
+
+        .nav-brand h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            background: rgba(255, 255, 255, 0.12);
+            padding: 6px 14px;
+            border-radius: 20px;
+        }
+
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.18);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-logout:hover {
+            background: #de350b;
+            border-color: #de350b;
+            transform: translateY(-1px);
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 30px auto;
+            padding: 0 24px;
+            flex: 1;
+        }
+
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header-title h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .header-title p {
+            font-size: 15px;
+            color: var(--text-muted);
+        }
+
+        .sync-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: var(--primary-blue);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            font-weight: 500;
+        }
+
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            background-color: #00b8d9;
+            border-radius: 50%;
+            animation: pulse 1.8s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0, 184, 217, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(0, 184, 217, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 184, 217, 0); }
+        }
+
+        /* Grid Cards */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 4px 16px rgba(0, 30, 80, 0.06);
+            border: 1px solid #e1e8f0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeInUp 0.5s ease both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:nth-child(1) { animation-delay: 0.05s; }
+        .card:nth-child(2) { animation-delay: 0.12s; }
+        .card:nth-child(3) { animation-delay: 0.19s; }
+        .card:nth-child(4) { animation-delay: 0.26s; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 51, 128, 0.1);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary-blue);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .card-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .card-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            transition: all 0.3s ease;
+        }
+
+        .icon-temp { background: #fff0e6; color: #ff5630; }
+        .icon-hum { background: #e6f7ff; color: #00a3e0; }
+        .icon-led { background: #f4f5f7; color: #5e6c84; }
+        .icon-pump { background: #f4f5f7; color: #5e6c84; }
+
+        .card-value {
+            font-size: 38px;
+            font-weight: 700;
+            color: var(--text-dark);
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .card-unit {
+            font-size: 20px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .pin-tag {
+            display: inline-block;
+            margin-top: 12px;
+            font-size: 13px;
+            color: #7a869a;
+            background: #f4f5f7;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+
+        /* Status Badge */
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 20px;
+            font-weight: 700;
+            margin-top: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .status-on {
+            background-color: var(--status-on-bg);
+            color: var(--status-on);
+        }
+
+        .status-off {
+            background-color: var(--status-off-bg);
+            color: var(--status-off);
+        }
+
+        /* Progress Bar */
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background-color: #ebecf0;
+            border-radius: 4px;
+            margin-top: 14px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 4px;
+            transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .fill-temp { background: linear-gradient(90deg, #ffab00, #ff5630); }
+        .fill-hum { background: linear-gradient(90deg, #00b8d9, #0052cc); }
+
+        /* Animation สำหรับสถานะเปิด */
+        .glow-icon-led {
+            background: #fff8e1 !important;
+            color: #ffab00 !important;
+            box-shadow: 0 0 18px rgba(255, 171, 0, 0.4);
+        }
+
+        .glow-icon-pump {
+            background: #e6f2ff !important;
+            color: #0052cc !important;
+            box-shadow: 0 0 18px rgba(0, 82, 204, 0.35);
+            animation: spinSlow 3s linear infinite;
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 14px;
+            color: var(--text-muted);
+            border-top: 1px solid #e1e8f0;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 600px) {
+            .navbar { padding: 14px 18px; }
+            .nav-brand h1 { font-size: 18px; }
+            .user-info { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fa-solid fa-seedling"></i>
+            <h1>Smart Farm Control</h1>
+        </div>
+        <div class="nav-right">
+            <div class="user-info">
+                <i class="fa-solid fa-circle-user"></i>
+                <span id="displayUser">ผู้ใช้งาน</span>
+            </div>
+            <button id="logoutBtn" class="btn-logout">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                ออกจากระบบ
+            </button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="header-bar">
+            <div class="header-title">
+                <h2>ภาพรวมระบบฟาร์มอัจฉริยะ</h2>
+                <p>แสดงผลข้อมูลเซนเซอร์และสถานะการทำงานอุปกรณ์แบบเรียลไทม์</p>
+            </div>
+            <div class="sync-badge">
+                <div class="pulse-dot"></div>
+                <span id="lastUpdate">กำลังดึงข้อมูล...</span>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Temp1 (V1) -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">อุณหภูมิ (Temp1)</span>
+                    <div class="card-icon icon-temp">
+                        <i class="fa-solid fa-temperature-three-quarters"></i>
+                    </div>
+                </div>
+                <div class="card-value">
+                    <span id="valTemp">--</span>
+                    <span class="card-unit">°C</span>
+                </div>
+                <div class="progress-track">
+                    <div id="barTemp" class="progress-fill fill-temp"></div>
+                </div>
+                <span class="pin-tag">Virtual Pin: V1</span>
+            </div>
+
+            <!-- Humidity (V2) -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">ความชื้น (Humidity)</span>
+                    <div class="card-icon icon-hum">
+                        <i class="fa-solid fa-droplet"></i>
+                    </div>
+                </div>
+                <div class="card-value">
+                    <span id="valHum">--</span>
+                    <span class="card-unit">%</span>
+                </div>
+                <div class="progress-track">
+                    <div id="barHum" class="progress-fill fill-hum"></div>
+                </div>
+                <span class="pin-tag">Virtual Pin: V2</span>
+            </div>
+
+            <!-- LED1 (V3) -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">สถานะไฟส่องสว่าง (LED1)</span>
+                    <div id="iconLed" class="card-icon icon-led">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                </div>
+                <div id="statusLed" class="status-pill status-off">
+                    <i class="fa-solid fa-circle" style="font-size: 10px;"></i>
+                    กำลังโหลด...
+                </div>
+                <br>
+                <span class="pin-tag">Virtual Pin: V3</span>
+            </div>
+
+            <!-- LED2 / Water Pump (V0) -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">สถานะปั๊มน้ำ (LED2)</span>
+                    <div id="iconPump" class="card-icon icon-pump">
+                        <i class="fa-solid fa-fan"></i>
+                    </div>
+                </div>
+                <div id="statusPump" class="status-pill status-off">
+                    <i class="fa-solid fa-circle" style="font-size: 10px;"></i>
+                    กำลังโหลด...
+                </div>
+                <br>
+                <span class="pin-tag">Virtual Pin: V0</span>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 Smart Farm IoT Monitoring System | เชื่อมต่อข้อมูลผ่าน Blynk Cloud API
+    </footer>
+
+    <!-- นำเข้าไฟล์แยก API Key -->
+    <script src="config.js"></script>
+    <script>
+        // 1. ตรวจสอบ Session และ Cookie
+        function verifySession() {
+            const expiry = localStorage.getItem('sf_session_expiry');
+            const isAuth = document.cookie.includes('sf_auth=true');
+            
+            if (!isAuth || !expiry || Date.now() > parseInt(expiry)) {
+                clearSessionAndRedirect('expired');
+                return false;
+            }
+            return true;
+        }
+
+        function clearSessionAndRedirect(reason = '') {
+            document.cookie = "sf_auth=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+            localStorage.removeItem('sf_session_expiry');
+            localStorage.removeItem('sf_user');
+            window.location.href = reason ? `index.html?reason=${reason}` : 'index.html';
+        }
+
+        // เช็คทันทีเมื่อโหลดหน้า
+        if (!verifySession()) {
+            throw new Error("Unauthorized");
+        }
+
+        // แสดงชื่อผู้ใช้งาน
+        document.getElementById('displayUser').textContent = localStorage.getItem('sf_user') || 'Admin';
+
+        // ปุ่มออกจากระบบ
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            clearSessionAndRedirect();
+        });
+
+        // 2. ฟังก์ชันดึงข้อมูลจาก Blynk Cloud API
+        async function fetchSensorData() {
+            if (!verifySession()) return;
+
+            try {
+                const [tempRes, humRes, led1Res, led2Res] = await Promise.all([
+                    fetch(getApiUrl(BLYNK_CONFIG.PINS.TEMP)),
+                    fetch(getApiUrl(BLYNK_CONFIG.PINS.HUMIDITY)),
+                    fetch(getApiUrl(BLYNK_CONFIG.PINS.LED1)),
+                    fetch(getApiUrl(BLYNK_CONFIG.PINS.LED2))
+                ]);
+
+                const tempVal = parseFloat(await tempRes.text());
+                const humVal = parseFloat(await humRes.text());
+                const led1Val = (await led1Res.text()).trim();
+                const led2Val = (await led2Res.text()).trim();
+
+                // อัปเดตอุณหภูมิ (V1)
+                if (!isNaN(tempVal)) {
+                    document.getElementById('valTemp').textContent = tempVal.toFixed(1);
+                    const tempPercent = Math.min(Math.max((tempVal / 50) * 100, 0), 100);
+                    document.getElementById('barTemp').style.width = `${tempPercent}%`;
+                }
+
+                // อัปเดตความชื้น (V2)
+                if (!isNaN(humVal)) {
+                    document.getElementById('valHum').textContent = humVal.toFixed(1);
+                    const humPercent = Math.min(Math.max(humVal, 0), 100);
+                    document.getElementById('barHum').style.width = `${humPercent}%`;
+                }
+
+                // อัปเดตสถานะ LED1 (V3)
+                const isLed1On = (led1Val === "1" || led1Val.toLowerCase() === "true");
+                const statusLedEl = document.getElementById('statusLed');
+                const iconLedEl = document.getElementById('iconLed');
+                if (isLed1On) {
+                    statusLedEl.className = 'status-pill status-on';
+                    statusLedEl.innerHTML = '<i class="fa-solid fa-circle" style="font-size: 10px;"></i> เปิด (ON)';
+                    iconLedEl.classList.add('glow-icon-led');
+                } else {
+                    statusLedEl.className = 'status-pill status-off';
+                    statusLedEl.innerHTML = '<i class="fa-solid fa-circle" style="font-size: 10px;"></i> ปิด (OFF)';
+                    iconLedEl.classList.remove('glow-icon-led');
+                }
+
+                // อัปเดตสถานะ ปั๊มน้ำ LED2 (V0)
+                const isPumpOn = (led2Val === "1" || led2Val.toLowerCase() === "true");
+                const statusPumpEl = document.getElementById('statusPump');
+                const iconPumpEl = document.getElementById('iconPump');
+                if (isPumpOn) {
+                    statusPumpEl.className = 'status-pill status-on';
+                    statusPumpEl.innerHTML = '<i class="fa-solid fa-circle" style="font-size: 10px;"></i> เปิดทำงาน (ON)';
+                    iconPumpEl.classList.add('glow-icon-pump');
+                } else {
+                    statusPumpEl.className = 'status-pill status-off';
+                    statusPumpEl.innerHTML = '<i class="fa-solid fa-circle" style="font-size: 10px;"></i> ปิด (OFF)';
+                    iconPumpEl.classList.remove('glow-icon-pump');
+                }
+
+                // เวลาอัปเดตล่าสุด
+                const now = new Date();
+                document.getElementById('lastUpdate').textContent = 
+                    `อัปเดตล่าสุด: ${now.toLocaleTimeString('th-TH')}`;
+
+            } catch (error) {
+                console.error("Error fetching Blynk data:", error);
+                document.getElementById('lastUpdate').textContent = 'ขาดการเชื่อมต่อชั่วคราว';
+            }
+        }
+
+        // ดึงข้อมูลครั้งแรกทันที และดึงซ้ำทุกๆ 3 วินาที
+        fetchSensorData();
+        setInterval(fetchSensorData, 3000);
+    </script>
+</body>
+</html>
